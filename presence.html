@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </div>
 </main>
 <script>
-const API_URL="https://script.google.com/macros/s/AKfycbx_X6l7iUPv4obf1dDMBpDEElUJW7PyCe0ilRdPM49CLxi0d9GiX6FHHhHnSgniVnjD/exec";
+const API_URL="COLLEZ_ICI_VOTRE_URL_EXEC";
 const FILS=["Civil","Électrique","Industriel","Informatique","MIS","Mécanique","Minéral","Procédés Industriels"];
 const $=id=>document.getElementById(id);
 const c=new URLSearchParams(location.search).get("c")||"";
@@ -72,7 +72,7 @@ const u=new URL(API_URL);u.searchParams.set("action","presence");u.searchParams.
 if(!$("more").hidden){u.searchParams.set("annee",$("an").value);u.searchParams.set("fil",$("fil").value)}
 $("msg").textContent="";const b=$("go");b.disabled=true;b.textContent="Envoi…";
 try{
-const j=await (await fetch(u.toString())).json();
+const r=await fetch(u.toString());const t=await r.text();let j;try{j=JSON.parse(t)}catch(x){$("msg").textContent="Réponse inattendue du script ("+r.status+", fin de l’adresse : "+API_URL.slice(-12)+") : "+t.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,160);b.disabled=false;b.textContent="Confirmer ma présence";return}
 if(j.status==="ok"||j.status==="already"){
 $("f").hidden=true;$("done").hidden=false;
 $("dt").textContent=j.status==="ok"?"Présence confirmée !":"Déjà confirmée ✓";
@@ -82,7 +82,7 @@ $("more").hidden=false;
 $("mt").textContent=$("an").value?"Nous ne trouvons toujours pas votre inscription. Vérifiez votre nom, année et filière.":"Nous ne trouvons pas votre inscription (ou plusieurs personnes portent ce nom). Indiquez votre année et votre filière pour confirmer.";
 }else if(j.status==="badcode"){$("msg").textContent="QR code non valide. Scannez à nouveau le code affiché sur place."}
 else{$("msg").textContent="Une erreur est survenue. Réessayez."}
-}catch(err){$("msg").textContent="Connexion impossible. Vérifiez votre réseau et réessayez."}
+}catch(err){$("msg").textContent="Connexion impossible : "+err.message+" (fin de l’adresse : "+API_URL.slice(-12)+")"}
 b.disabled=false;b.textContent="Confirmer ma présence"};
 </script>
 </body>
