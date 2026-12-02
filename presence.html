@@ -63,11 +63,6 @@ const FILS=["Civil","Électrique","Industriel","Informatique","MIS","Mécanique"
 const $=id=>document.getElementById(id);
 const c=new URLSearchParams(location.search).get("c")||"";
 $("fil").innerHTML+=FILS.map(x=>"<option>"+x+"</option>").join("");
-function jsonp(u){return new Promise((ok,ko)=>{const n="cb"+Date.now();const s=document.createElement("script");
-const t=setTimeout(()=>{delete window[n];s.remove();ko(new Error("délai dépassé"))},15000);
-window[n]=d=>{clearTimeout(t);delete window[n];s.remove();ok(d)};
-s.onerror=()=>{clearTimeout(t);delete window[n];s.remove();ko(new Error("script bloqué"))};
-u.searchParams.set("callback",n);s.src=u.toString();document.head.appendChild(s)})}
 $("f").onsubmit=async e=>{
 e.preventDefault();
 const nom=$("nom").value.trim();
@@ -77,7 +72,8 @@ const u=new URL(API_URL);u.searchParams.set("action","presence");u.searchParams.
 if(!$("more").hidden){u.searchParams.set("annee",$("an").value);u.searchParams.set("fil",$("fil").value)}
 $("msg").textContent="";const b=$("go");b.disabled=true;b.textContent="Envoi…";
 try{
-const j=await jsonp(u);
+const r=await fetch(u.toString());
+const j=await r.json();
 if(j.status==="ok"||j.status==="already"){
 $("f").hidden=true;$("done").hidden=false;
 $("dt").textContent=j.status==="ok"?"Présence confirmée !":"Déjà confirmée ✓";
@@ -86,8 +82,9 @@ $("dp").textContent="Merci "+nom+" pour votre générosité : votre don peut sau
 $("more").hidden=false;
 $("mt").textContent=$("an").value?"Nous ne trouvons toujours pas votre inscription. Vérifiez votre nom, année et filière.":"Nous ne trouvons pas votre inscription (ou plusieurs personnes portent ce nom). Indiquez votre année et votre filière pour confirmer.";
 }else if(j.status==="badcode"){$("msg").textContent="QR code non valide. Scannez à nouveau le code affiché sur place."}
+else if(j.error){$("msg").textContent="Script Google non à jour : redéployez Code.gs (Nouvelle version)."}
 else{$("msg").textContent="Une erreur est survenue. Réessayez."}
-}catch(err){$("msg").textContent="Connexion impossible : "+err.message+" (fin de l’adresse : "+API_URL.slice(-12)+")"}
+}catch(err){$("msg").textContent="Connexion impossible : "+err.message}
 b.disabled=false;b.textContent="Confirmer ma présence"};
 </script>
 </body>
