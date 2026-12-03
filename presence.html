@@ -68,7 +68,7 @@ e.preventDefault();
 const nom=$("nom").value.trim();
 if(!nom){$("msg").textContent="Merci d’indiquer votre nom et prénom.";return}
 if(!c){$("msg").textContent="Lien incomplet : scannez à nouveau le QR code affiché sur place.";return}
-const u=new URL(API_URL);u.searchParams.set("action","presence");u.searchParams.set("c",c);u.searchParams.set("nom",nom);
+const u=new URL(API_URL);u.searchParams.set("action","presence");u.searchParams.set("code",c);u.searchParams.set("nom",nom);
 if(!$("more").hidden){u.searchParams.set("annee",$("an").value);u.searchParams.set("fil",$("fil").value)}
 $("msg").textContent="";const b=$("go");b.disabled=true;b.textContent="Envoi…";
 try{
